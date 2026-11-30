@@ -1,0 +1,74 @@
+{
+    "project": "AutoCast AI",
+    "training_timestamp_utc": "2026-11-27T14:03:28.363875+00:00",
+    "training_cutoff": "2024-10-01",
+    "forecast_horizons": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+    ],
+    "target": "registrations",
+    "target_transform": "log1p",
+    "prediction_inverse_transform": "expm1",
+    "models": [
+        "RandomForestRegressor",
+        "XGBRegressor"
+    ],
+    "feature_columns": [
+        "horizon",
+        "value_t",
+        "lag_1",
+        "lag_2",
+        "lag_3",
+        "lag_6",
+        "lag_12",
+        "rolling_mean_3",
+        "rolling_mean_6",
+        "rolling_mean_12",
+        "yoy_ratio",
+        "yoy_ratio_undefined",
+        "target_month",
+        "target_quarter",
+        "target_year",
+        "month_sin",
+        "month_cos",
+        "is_eu",
+        "is_oecd",
+        "is_g20",
+        "is_g7",
+        "is_asean",
+        "iso3_enc",
+        "drivetrain_enc"
+    ],
+    "training_rows": 245316,
+    "series_count": 294,
+    "training_metrics": {
+        "seasonal_naive": {
+            "MAE": 5272.811451352542,
+            "RMSE": 29098.511813639805,
+            "WAPE": 0.1694833594472504,
+            "Bias": -0.012951705388732164
+        },
+        "random_forest": {
+            "MAE": 1382.6772590488968,
+            "RMSE": 6135.99552518913,
+            "WAPE": 0.044443232809853614,
+            "Bias": -0.01268127872386595
+        },
+        "xgboost": {
+            "MAE": 3595.0964103270258,
+            "RMSE": 21737.453376204274,
+            "WAPE": 0.11555676184906624,
+            "Bias": -0.015050762541124687
+        }
+    }
+}
