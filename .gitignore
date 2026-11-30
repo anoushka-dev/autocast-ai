@@ -21,3 +21,6 @@ dist/
  
 # Env
 .env
+
+backend/autocast.db
+backend/**/__pycache__/
