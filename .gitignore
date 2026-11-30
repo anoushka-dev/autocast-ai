@@ -24,3 +24,7 @@ dist/
 
 backend/autocast.db
 backend/**/__pycache__/
+
+frontend/node_modules
+frontend/dist
+forntend/public
