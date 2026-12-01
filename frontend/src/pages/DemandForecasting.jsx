@@ -10,14 +10,21 @@ import ErrorBox from '../components/ErrorBox'
 import KpiCard from '../components/KpiCard'
 
 const HORIZON_OPTIONS = [
-  { value: '4', label: '1, 3, 6, 12 months' },
-  { value: '12', label: 'All 12 months' },
+  { value: 'all', label: 'All 12 Months (Full Trend)' },
+  { value: '1', label: '1 Month Ahead' },
+  { value: '2', label: '2 Months Ahead' },
+  { value: '3', label: '3 Months Ahead' },
+  { value: '4', label: '4 Months Ahead' },
+  { value: '5', label: '5 Months Ahead' },
+  { value: '6', label: '6 Months Ahead' },
+  { value: '7', label: '7 Months Ahead' },
+  { value: '8', label: '8 Months Ahead' },
+  { value: '9', label: '9 Months Ahead' },
+  { value: '10', label: '10 Months Ahead' },
+  { value: '11', label: '11 Months Ahead' },
+  { value: '12', label: '12 Months Ahead' },
 ]
 
-const HORIZON_SETS = {
-  4: [1, 3, 6, 12],
-  12: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-}
 
 export default function DemandForecasting() {
   const { data: countries } = useFetch(() => api.countries(), [])
@@ -26,12 +33,15 @@ export default function DemandForecasting() {
 
     const [selectedIso3, setSelectedIso3] = useState('')
     const [selectedDrivetrain, setSelectedDrivetrain] = useState('')
-    const [horizonSet, setHorizonSet] = useState('4')
+    const [horizonSelection, setHorizonSelection] = useState('4')
 
     const iso3 = selectedIso3 || countries?.[0]?.iso3 || ''
     const drivetrain = selectedDrivetrain || drivetrains?.[0] || ''
 
   const ready = iso3 && drivetrain
+  const apiHorizons = horizonSelection === 'all' 
+    ? [1,2,3,4,5,6,7,8,9,10,11,12] 
+    : [Number(horizonSelection)]
 
   const { data: history } = useFetch(
     () => api.forecastHistory(iso3, drivetrain),
@@ -43,41 +53,26 @@ export default function DemandForecasting() {
       api.forecastGenerate({
         iso3,
         drivetrain,
-        horizons: HORIZON_SETS[horizonSet],
+        horizons: apiHorizons,
       }),
-    [iso3, drivetrain, horizonSet],
+    [iso3, drivetrain, horizonSelection],
     { skip: !ready }
   )
 
 
-    const merged = []
+const merged = []
+  if (history) {
+    history.slice(-48).forEach((h) =>
+      merged.push({ date: h.date.slice(0, 7), actual: h.registrations })
+    )
+  }
+  if (forecast) {
+    forecast.horizons.forEach((h) =>
+      merged.push({ date: h.target_month, predicted: h.prediction })
+    )
+  }
 
-    if (history) {
-    history.slice(-48).forEach((h) => {
-        merged.push({
-        date: h.date.slice(0, 7),
-        actual: h.registrations,
-        predicted: null,
-        })
-    })
-    }
-
-    if (forecast && merged.length > 0) {
-    // Connect forecast line to the last actual observation.
-    const lastActual = merged[merged.length - 1]
-
-    lastActual.predicted = lastActual.actual
-
-    forecast.horizons.forEach((h) => {
-        merged.push({
-        date: h.target_month,
-        actual: null,
-        predicted: h.prediction,
-        })
-    })
-    }
-
-    const origin = forecast?.origin_date?.slice(0, 7)
+  const origin = forecast?.origin_date?.slice(0, 7)
 
 
   return (
@@ -101,9 +96,9 @@ export default function DemandForecasting() {
           options={drivetrains || []}
         />
         <Select
-          label="Horizons"
-          value={horizonSet}
-          onChange={setHorizonSet}
+          label="Forecast Target"
+          value={horizonSelection}
+          onChange={setHorizonSelection}
           options={HORIZON_OPTIONS}
         />
       </section>
@@ -173,7 +168,9 @@ export default function DemandForecasting() {
 
       {forecast && (
         <section className="card">
-          <h2>Forecast Values</h2>
+          <h2>{horizonSelection === 'all' 
+              ? "12-Month Forecast Breakdown" 
+              : `Forecast for ${horizonSelection} Month(s) Ahead`}</h2>
           <div className="table-wrap">
             <table>
               <thead>
