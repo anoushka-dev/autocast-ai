@@ -34,17 +34,21 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
-        <div className="sidebar-footer">
-          {health ? (
-            <>
-              <div className="status-dot ok" /> {health.model_version} · {health.status}
-            </>
-          ) : (
-            <>
-              <div className="status-dot" /> connecting…
-            </>
-          )}
+        <div className="sidebar-footer" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
+        {health ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div className="status-dot ok" /> {health.model_version} · {health.status}
+          </div>
+        ) : (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div className="status-dot" /> connecting…
+          </div>
+        )}
+        <div style={{ fontSize: 10, color: '#9ca3af', lineHeight: 1.4, marginTop: 6 }}>
+          Data: Ember (CC BY 4.0) · VehiclesDB (CC BY 4.0)<br />
+          Inventory is synthetic demo data.
         </div>
+      </div>
       </aside>
       <main className="content">
         <Outlet />
