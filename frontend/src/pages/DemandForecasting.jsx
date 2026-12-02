@@ -34,6 +34,7 @@ export default function DemandForecasting() {
     const [selectedIso3, setSelectedIso3] = useState('')
     const [selectedDrivetrain, setSelectedDrivetrain] = useState('')
     const [horizonSelection, setHorizonSelection] = useState('4')
+      const [shock, setShock] = useState(0) // 0 means no shock
 
     const iso3 = selectedIso3 || countries?.[0]?.iso3 || ''
     const drivetrain = selectedDrivetrain || drivetrains?.[0] || ''
@@ -54,8 +55,9 @@ export default function DemandForecasting() {
         iso3,
         drivetrain,
         horizons: apiHorizons,
+        shock_pct: shock,
       }),
-    [iso3, drivetrain, horizonSelection],
+    [iso3, drivetrain, horizonSelection, shock],
     { skip: !ready }
   )
 
@@ -101,6 +103,24 @@ const merged = []
           onChange={setHorizonSelection}
           options={HORIZON_OPTIONS}
         />
+                {/* NEW: What-If Slider */}
+        <div className="field">
+          <label>What-If Scenario (Next Month Shock)</label>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <input 
+              type="range" 
+              min="-50" 
+              max="50" 
+              step="5" 
+              value={shock} 
+              onChange={(e) => setShock(Number(e.target.value))}
+              style={{ flex: 1 }}
+            />
+            <span style={{ fontWeight: 'bold', minWidth: '40px' }}>
+              {shock > 0 ? `+${shock}%` : `${shock}%`}
+            </span>
+          </div>
+        </div>
       </section>
 
       <ErrorBox error={fErr} />
@@ -122,6 +142,11 @@ const merged = []
         />
       </section>
 
+      {shock !== 0 && (
+        <div style={{ padding: '10px', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '6px', marginBottom: '16px', fontSize: '13px' }}>
+          <strong>⚠️ Scenario Active:</strong> Assuming the latest actual data was <strong>{shock > 0 ? 'higher' : 'lower'} by {Math.abs(shock)}%</strong> to simulate a market shock.
+        </div>
+      )}
       <section className="card">
         <h2>Actual vs Predicted</h2>
         {merged.length > 0 ? (
